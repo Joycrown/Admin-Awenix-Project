@@ -184,8 +184,9 @@ export const campaignApi = (accessToken: string) => {
         : await axios.post<Campaign>(endpoint, form, signed)
       ).data,
     remove: (id: number) => axios.delete(`${endpoint}/${id}`, signed),
-    test: async (id: number) =>
-      (await axios.post<{ message: string }>(`${endpoint}/${id}/test`, null, signed)).data.message,
+    test: async (id: number, email: string) =>
+      (await axios.post<{ message: string }>(`${endpoint}/${id}/test`, { email: email || null }, signed)).data
+        .message,
     send: (id: number, scheduledAt?: string) =>
       axios.post(`${endpoint}/${id}/send`, { scheduled_at: scheduledAt ?? null }, signed),
     stop: (id: number) => axios.post(`${endpoint}/${id}/stop`, null, signed),

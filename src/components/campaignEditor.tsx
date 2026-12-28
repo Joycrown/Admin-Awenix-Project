@@ -41,6 +41,7 @@ function CampaignEditor({
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [count, setCount] = useState<AudienceCount | null>(null);
   const [note, setNote] = useState("");
+  const [testEmail, setTestEmail] = useState("");
   const [busy, setBusy] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [sendLater, setSendLater] = useState(false);
@@ -357,6 +358,36 @@ function CampaignEditor({
             </div>
           )}
 
+          {form.show_email && (
+            <form
+              className="space-y-1"
+              onSubmit={(e) => {
+                e.preventDefault();
+                run("test", async () => {
+                  toast.success(await api.test(await save(), testEmail.trim()));
+                });
+              }}
+            >
+              <label htmlFor="test-email">Send a test to</label>
+              <div className="flex gap-2">
+                <input
+                  id="test-email"
+                  type="email"
+                  className={inputClass}
+                  placeholder="Leave empty to use your own email"
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                />
+                <button
+                  disabled={!canSave}
+                  className="px-4 py-2 border border-default-700 rounded whitespace-nowrap disabled:opacity-60"
+                >
+                  {busy === "test" ? "Sending..." : "Send test"}
+                </button>
+              </div>
+            </form>
+          )}
+
           <div className="flex flex-wrap gap-3">
             <button
               disabled={!canSave}
@@ -370,19 +401,6 @@ function CampaignEditor({
             >
               {busy === "save" ? "Saving..." : "Save draft"}
             </button>
-            {form.show_email && (
-              <button
-                disabled={!canSave}
-                onClick={() =>
-                  run("test", async () => {
-                    toast.success(await api.test(await save()));
-                  })
-                }
-                className="px-4 py-2 border border-default-700 rounded disabled:opacity-60"
-              >
-                {busy === "test" ? "Sending..." : "Send me a test"}
-              </button>
-            )}
             {canSend && (
               <button
                 disabled={!canSave || !count || !sendingEnabled}
