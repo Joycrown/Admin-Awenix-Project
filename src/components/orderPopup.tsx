@@ -29,18 +29,6 @@ function OrderPopup({
   const items = order.order_items;
   const customOrderItems = order.custom_order_items;
 
-  // Calculate the total order price for standard items
-  const totalOrderPrice = items.reduce((sum, item) => sum + item.total_price, 0);
-
-  // Calculate miscellaneous fee (if any) from a sample item
-  const miscItem = items.find((item) => item.miscellaneous != null);
-  const miscellaneousValue = miscItem ? miscItem.miscellaneous : 0;
-  const savedMillingPrice = localStorage.getItem("millingPrice");
-  const miscellaneousPercentage = savedMillingPrice
-    ? parseFloat(savedMillingPrice)
-    : 10;
-  const miscellaneousQuantity = miscellaneousValue / miscellaneousPercentage;
-
   // onConfirm validation depends on the context.
   const onConfirm = () => {
     const paymentOption = order.payment?.payment_option;
@@ -275,20 +263,22 @@ function OrderPopup({
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
                 <tbody>
-                  <tr className="font-medium">
-                    <td className="px-4 py-2">Miscellaneous</td>
-                    <td className="px-4 py-2 text-center">₦ {miscellaneousPercentage}</td>
-                    <td className="px-4 py-2 text-center">{miscellaneousQuantity}</td>
-                    <td className="px-4 py-2 text-center">
-                      ₦ {miscellaneousValue.toLocaleString("en-GB")}
-                    </td>
-                  </tr>
+                  {order.milling && (
+                    <tr className="font-medium">
+                      <td className="px-4 py-2">Milling Service</td>
+                      <td className="px-4 py-2 text-center">₦ {order.milling.price_per_kg}</td>
+                      <td className="px-4 py-2 text-center">{order.milling.total_kg} KG</td>
+                      <td className="px-4 py-2 text-center">
+                        ₦ {order.milling.cost.toLocaleString("en-GB")}
+                      </td>
+                    </tr>
+                  )}
                   <tr className="font-bold bg-default-500 text-white">
                     <td className="px-4 py-2" colSpan={3}>
                       Grand Total
                     </td>
                     <td className="px-4 py-2 text-center">
-                      ₦ {(totalOrderPrice + miscellaneousValue).toLocaleString("en-GB")}
+                      ₦ {order.total_price.toLocaleString("en-GB")}
                     </td>
                   </tr>
                 </tbody>

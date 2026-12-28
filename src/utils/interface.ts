@@ -79,6 +79,7 @@ export interface orderProps {
   user_receipt_url: string;
   user_bank_verification:string
   user_payment_name: string
+  milling: { price_per_kg: number; total_kg: number; cost: number } | null
   order_items: orderProduct[],
   custom_order_items: orderCustomItem[]
   payment_reference?: string;
