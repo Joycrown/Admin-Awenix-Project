@@ -1,17 +1,14 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import axios from "axios";
 import { toast } from "react-toastify";
 import { Suspense, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
-import { parseJwt } from "../utils/parser";
 import { useAuthContext } from "../utils/authContext";
 import Header from "./header";
 import Sidebar from "./sidebar";
 import Preloader from "../components/preloader";
 
 function ProtectedRoutes() {
-  const { user, setUser } = useAuthContext();
+  const { user } = useAuthContext();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -29,66 +26,18 @@ function ProtectedRoutes() {
     }
   }, [location]);
 
+  // Expired tokens are renewed by utils/session.ts when a request needs it
   useEffect(() => {
-    if (user.accessToken === "" || user.accessToken === undefined) {
-      setUser({
-        name: "",
-        accessToken: "",
-        refreshToken: "",
-        userType: "",
-        isLogged: false,
-        id: "",
-      });
-      navigate("/account/login");
+    if (!user.accessToken) {
+      navigate("/account/login", { replace: true });
       return;
     }
 
     if (user.userType === "user") {
       toast.error("You are not authorized...");
       window.location.href = `https://awenixagroalliedservices.ng/account/login`;
-      return;
     }
-
-    const decodedUser = parseJwt(user.accessToken);
-    const endpoint = import.meta.env.VITE_AWENIX_BACKEND_URL;
-
-    if (decodedUser.exp * 1000 < Date.now()) {
-      axios
-        .post(
-          `${endpoint}/token/refresh`,
-          { refresh_token: user.refreshToken },
-          {
-            data: {
-              refresh_token: user.refreshToken,
-            },
-            headers: {
-              "Content-Type": "application/x-www-form-urlencoded",
-            },
-          }
-        )
-        .then((res) => {
-          const { access_token } = res.data;
-
-          setUser({
-            ...user,
-            accessToken: access_token,
-          });
-        })
-        .catch(() => {
-          setUser({
-            name: "",
-            accessToken: "",
-            refreshToken: "",
-            userType: "",
-            isLogged: false,
-            id: "",
-          });
-
-          toast.error("Please login again...");
-          navigate("/account/login", { replace: true });
-        });
-    }
-  }, [navigate]);
+  }, [navigate, user.accessToken, user.userType]);
 
   return (
     <>
